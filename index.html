@@ -680,5 +680,64 @@
             scrollTrigger: { trigger: "#contact", start: "top 75%" }
         });
     </script>
+<script src="ulis-update.js"> 
+
+(() => {
+  gsap.registerPlugin(ScrollTrigger);
+
+  /* --- Chữ hero: tách từng ký tự để nhún nhảy --- */
+  document.querySelectorAll('.huge-text').forEach(word => {
+    const text = word.textContent.trim();
+    word.setAttribute('aria-label', text);
+    word.textContent = '';
+    let i = 0;
+    for (const c of text) {
+      const el = document.createElement('i');
+      el.className = 'ch';
+      el.setAttribute('aria-hidden', 'true');
+      el.textContent = c;
+      el.style.setProperty('--i', i++);
+      word.appendChild(el);
+    }
+  });
+
+  // bỏ hiệu ứng trượt cả từ của bản cũ, thay bằng hiệu ứng từng chữ
+  gsap.killTweensOf('.huge-text');
+  gsap.set('.huge-text', { clearProps: 'all' });
+  gsap.from('.ch', {
+    y: 140, scale: 0.2, opacity: 0, delay: 0.1,
+    rotation: () => gsap.utils.random(-30, 30),
+    duration: 1, ease: 'back.out(2.2)', stagger: 0.035
+  });
+
+  /* --- Đảo menu: highlight mục đang xem + cuộn mượt --- */
+  const goTo = t => (typeof lenis !== 'undefined')
+    ? lenis.scrollTo(t)
+    : t.scrollIntoView({ behavior: 'smooth' });
+
+  document.querySelectorAll('.island a[href^="#"]').forEach(a => {
+    if (a.getAttribute('href').length < 2) return;
+    const target = document.querySelector(a.getAttribute('href'));
+    if (!target) return;
+    ScrollTrigger.create({
+      trigger: target, start: 'top 55%', end: 'bottom 55%',
+      onToggle: s => a.classList.toggle('active', s.isActive)
+    });
+    a.addEventListener('click', e => { e.preventDefault(); goTo(target); });
+  });
+
+  /* --- Đảo + logo đổi màu khi cuộn qua vùng nền xanh đậm --- */
+  const testi = document.querySelector('#testimonials');
+  if (testi) {
+    const box = testi.parentElement.classList.contains('pin-spacer') ? testi.parentElement : testi;
+    ScrollTrigger.create({
+      trigger: box, start: 'top 60px', end: 'bottom 60px',
+      onToggle: s => document.querySelectorAll('.island, .brand')
+        .forEach(el => el.classList.toggle('on-dark', s.isActive))
+    });
+  }
+})();
+
 </body>
 </html>
+
